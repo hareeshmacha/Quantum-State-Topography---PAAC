@@ -19,8 +19,18 @@ def train(args):
     print(f"Using device: {device}")
     
    
-    print("Generating training data...")
-    train_dataset = ShadowDataset(size=args.train_size, n_qubits=args.n_qubits, n_shots=args.n_shots)
+    print("Generating/Loading training data...")
+    # Check for data file
+    data_path = None
+    if os.path.exists("data/train.npz"):
+        data_path = "data/train.npz"
+    elif os.path.exists("../data/train.npz"):
+        data_path = "../data/train.npz"
+        
+    if data_path:
+        print(f"Found data at {data_path}")
+        
+    train_dataset = ShadowDataset(size=args.train_size, n_qubits=args.n_qubits, n_shots=args.n_shots, data_path=data_path)
     train_loader = DataLoader(train_dataset, batch_size=args.batch_size, shuffle=True)
     
    

@@ -1,0 +1,32 @@
+\section{Results Appendix}
+\label{sec:appendix_results}
+
+This appendix provides a formal summary of the evaluation metrics obtained from the Quantum State Tomography model.
+
+\subsection{Performance Metrics}
+The model's performance was evaluated on a test set of $N=100$ single-qubit states. The key metrics are Fidelity ($F$) and Trace Distance ($D$).
+
+\begin{equation}
+    F(\rho, \sigma) = \left( \text{Tr} \sqrt{\sqrt{\rho} \sigma \sqrt{\rho}} \right)^2
+\end{equation}
+
+\begin{equation}
+    D(\rho, \sigma) = \frac{1}{2} \text{Tr} | \rho - \sigma |
+\end{equation}
+
+\begin{table}[h]
+    \centering
+    \begin{tabular}{|l|c|}
+        \hline
+        \textbf{Metric} & \textbf{Value} \\
+        \hline
+        Mean Fidelity ($\bar{F}$) & 0.9997 \\
+        Mean Trace Distance ($\bar{D}$) & 0.0094 \\
+        Inference Latency & 3.24 ms \\
+        \hline
+    \end{tabular}
+    \caption{Summary of evaluation results for $N=1$ qubit reconstruction.}
+    \label{tab:metrics}
+\end{table}
+
+The high mean fidelity ($>0.99$) indicates that the Classical Shadows-based Transformer model successfully learns to reconstruct quantum states with high accuracy. The inference latency of 3.24 ms suggests that the model is suitable for near real-time applications.

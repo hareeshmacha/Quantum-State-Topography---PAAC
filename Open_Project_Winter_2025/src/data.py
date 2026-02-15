@@ -1,6 +1,7 @@
 import numpy as np
 import torch
 from torch.utils.data import Dataset
+import os
 
 def random_density_matrix(dim):
     """
@@ -49,18 +50,36 @@ def sqrtm(acc):
     return np.dot(v * sqrt_w, v.conj().T)
 
 class ShadowDataset(Dataset):
-    def __init__(self, size, n_qubits, n_shots):
+    def __init__(self, size, n_qubits, n_shots, data_path=None):
         self.size = size
         self.n_qubits = n_qubits
         self.n_shots = n_shots
         self.dim = 2**n_qubits
         
         self.data = []
-        print(f"Generating {size} samples for n_qubits={n_qubits}...")
-        for _ in range(size):
-            rho = random_density_matrix(self.dim)
-            shadow_rho = self.simulate_shadow_reconstruction(rho)
-            self.data.append((shadow_rho, rho))
+        
+        if data_path and os.path.exists(data_path):
+            print(f"Loading data from {data_path}...")
+            loaded = np.load(data_path)
+            noisy_arr = loaded['noisy']
+            clean_arr = loaded['clean']
+            # Convert back to list of tuples
+            for i in range(len(noisy_arr)):
+                if i >= size: break
+                self.data.append((noisy_arr[i], clean_arr[i]))
+            if len(self.data) < size:
+                print(f"Warning: Loaded {len(self.data)} samples, expected {size}. Generating remainder...")
+                # Generate remainder
+                for _ in range(size - len(self.data)):
+                    rho = random_density_matrix(self.dim)
+                    shadow_rho = self.simulate_shadow_reconstruction(rho)
+                    self.data.append((shadow_rho, rho))
+        else:
+            print(f"Generating {size} samples for n_qubits={n_qubits}...")
+            for _ in range(size):
+                rho = random_density_matrix(self.dim)
+                shadow_rho = self.simulate_shadow_reconstruction(rho)
+                self.data.append((shadow_rho, rho))
             
     def simulate_shadow_reconstruction(self, rho):
         

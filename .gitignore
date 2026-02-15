@@ -2,5 +2,5 @@ __pycache__/
 *.pyc
 
 .DS_Store
-evaluation_results.txt
+
 push_code.bat
